@@ -45,6 +45,13 @@ spec:
         path: /mnt/local-raid/no-backup/dvr
         mountPath: /media
         server: "truenas.{{ .Values.baseDomain }}"
+      transcode:
+        enabled: true
+        type: pvc
+        size: 50Gi
+        storageClass: "truenas-nfs-api-csi"
+        mountPath: /transcode
+        medium: null
 
     resources:
       limits:
