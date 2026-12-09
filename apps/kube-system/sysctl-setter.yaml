@@ -31,6 +31,8 @@ spec:
               mkdir -p /host/etc/systemd/journald.conf.d
               printf "[Journal]\nSystemMaxUse=500M\n" > /host/etc/systemd/journald.conf.d/size-limit.conf
               chmod 0644 /host/etc/systemd/journald.conf.d/size-limit.conf
+              nsenter -t 1 -m -u -i -n -- systemctl restart systemd-journald || true
+              nsenter -t 1 -m -u -i -n -- journalctl --vacuum-size=500M || true
           volumeMounts:
             - name: journald-conf
               mountPath: /host/etc/systemd/journald.conf.d
