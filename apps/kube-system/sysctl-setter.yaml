@@ -28,6 +28,17 @@ spec:
             - |
               sysctl -w fs.inotify.max_user_instances=1024
               sysctl -w fs.inotify.max_user_watches=1048576
+              mkdir -p /host/etc/systemd/journald.conf.d
+              printf "[Journal]\nSystemMaxUse=500M\n" > /host/etc/systemd/journald.conf.d/size-limit.conf
+              chmod 0644 /host/etc/systemd/journald.conf.d/size-limit.conf
+          volumeMounts:
+            - name: journald-conf
+              mountPath: /host/etc/systemd/journald.conf.d
+      volumes:
+        - name: journald-conf
+          hostPath:
+            path: /etc/systemd/journald.conf.d
+            type: DirectoryOrCreate
       containers:
         - name: pause
           image: registry.k8s.io/pause:3.10

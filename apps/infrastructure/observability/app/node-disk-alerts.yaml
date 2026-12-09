@@ -1,0 +1,51 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-disk-alerts
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: node.disk.health
+      rules:
+        - alert: NodeFilesystemUsageHigh
+          expr: |
+            (
+              1 - (
+                node_filesystem_avail_bytes{mountpoint=~"/|/mnt/kubernetes-data",fstype!~"tmpfs|squashfs|overlay"}
+                /
+                node_filesystem_size_bytes{mountpoint=~"/|/mnt/kubernetes-data",fstype!~"tmpfs|squashfs|overlay"}
+              )
+            ) > 0.75
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node filesystem usage above 75%"
+            description: "Mountpoint {{ $labels.mountpoint }} on {{ $labels.instance }} is at {{ $value | humanizePercentage }} utilization."
+
+        - alert: NodeFilesystemUsageCritical
+          expr: |
+            (
+              1 - (
+                node_filesystem_avail_bytes{mountpoint=~"/|/mnt/kubernetes-data",fstype!~"tmpfs|squashfs|overlay"}
+                /
+                node_filesystem_size_bytes{mountpoint=~"/|/mnt/kubernetes-data",fstype!~"tmpfs|squashfs|overlay"}
+              )
+            ) > 0.85
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Node filesystem usage above 85%"
+            description: "Mountpoint {{ $labels.mountpoint }} on {{ $labels.instance }} is at {{ $value | humanizePercentage }} utilization."
+
+        - alert: NodeDiskPressure
+          expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Node is experiencing DiskPressure"
+            description: "Kubernetes node {{ $labels.node }} has reported DiskPressure=True for more than 2 minutes."

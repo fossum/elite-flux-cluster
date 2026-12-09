@@ -5,3 +5,4 @@ resources:
   - coredns-custom.yaml
   - sysctl-setter.yaml
   - remote-node-lifecycle.yaml
+  - pod-gc-cronjob.yaml
