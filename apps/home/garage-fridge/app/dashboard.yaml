@@ -47,12 +47,16 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "blue",
+                    "color": "red",
                     "value": null
                   },
                   {
+                    "color": "yellow",
+                    "value": 31
+                  },
+                  {
                     "color": "green",
-                    "value": 32
+                    "value": 34
                   },
                   {
                     "color": "yellow",
@@ -127,11 +131,11 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 12
+                    "value": 10
                   },
                   {
                     "color": "red",
-                    "value": 18
+                    "value": 15
                   }
                 ]
               },
@@ -569,6 +573,6 @@ data:
       "timezone": "browser",
       "title": "Garage Fridge & Temperature",
       "uid": "garage-fridge-temp",
-      "version": 4,
+      "version": 5,
       "weekStart": ""
     }
