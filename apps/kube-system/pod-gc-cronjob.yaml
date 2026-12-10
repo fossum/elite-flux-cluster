@@ -34,7 +34,7 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
-  schedule: "15 4 * * *"
+  schedule: "0 */6 * * *"
   timeZone: "America/Los_Angeles"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
@@ -56,9 +56,9 @@ spec:
                 - |
                   set -eu
                   kubectl get pods -A -o json | jq -r '
-                    (now - 604800) as $cutoff |
+                    (now - 86400) as $cutoff |
                     .items[] |
-                    select(.status.phase == "Failed" or .status.phase == "Succeeded") |
+                    select(.status.phase == "Failed" or .status.phase == "Succeeded" or .status.phase == "Unknown") |
                     select((.metadata.creationTimestamp | fromdateiso8601) < $cutoff) |
                     "\(.metadata.namespace) \(.metadata.name)"
                   ' | while read -r ns name; do
