@@ -73,15 +73,11 @@ All PersistentVolume (PV) resources defined in or provisioned for this GitOps cl
 
 ### 7. LoadBalancer Services & K3s ServiceLB (klipper-lb)
 
-This cluster uses **MetalLB** for dedicated LoadBalancer VIP allocation (`192.168.1.x`). K3s's built-in ServiceLB (`klipper-lb`) should not bind `hostPort` across all physical nodes for services that conflict with host daemons.
+This cluster uses **MetalLB** exclusively for `LoadBalancer` VIP allocation (`192.168.1.x`, `server-pool`). K3s's built-in ServiceLB (`klipper-lb`) is **disabled cluster-wide** via `disable: [servicelb]` in `/etc/rancher/k3s/config.yaml` on all K3s server nodes (`elite1`, `elite2`, `elite5`).
 
-- **Host Daemon Port Protection**: For any `type: LoadBalancer` service exposing standard host management ports (especially SSH port 22 or DNS port 53), you **must** explicitly disable K3s ServiceLB by adding the annotation:
-  ```yaml
-  metadata:
-    annotations:
-      svccontroller.k3s.cattle.io/enablelb: "false"
-  ```
-- **Rationale**: Without this annotation, K3s deploys `svclb-*` daemonset pods that bind `hostPort: 22` on every node's physical IP address, intercepting host SSH traffic and routing it into the pod container instead of the host's OpenSSH server.
+- **No `svclb-*` DaemonSets**: New `type: LoadBalancer` Services do not need `svccontroller.k3s.cattle.io/enablelb: "false"` because ServiceLB is disabled at the control-plane level.
+- **Node Provisioning Guardrail**: Any newly provisioned or rebuilt K3s server node **must** include `servicelb` in its `disable:` list in `/etc/rancher/k3s/config.yaml` so `svclb-*` DaemonSets are never reintroduced (which would bind `hostPort`s across nodes and conflict with host daemons like SSH/DNS or MetalLB).
+- **Monitoring**: `K3sServiceLBUnexpectedDaemonSet` in `kube-prometheus-stack` alerts if any `svclb-*` DaemonSet appears in `kube-system`.
 
 ### 8. Dedicated GPU & Gaming Workload Placement (`elite-remote-node1`)
 
@@ -114,6 +110,14 @@ For all CloudNative-PG database clusters deployed in this repository:
   - Cap `max_wal_size: "10GB"` and `wal_keep_size: "2048MB"` to ensure checkpoints recycle local WAL segments before exceeding Longhorn capacity.
   - Always configure Barman S3 archiving (`barmanObjectStore`) to continuously drain local WAL segments to MinIO object storage.
 - **Standby Recovery Protocol**: If a standby replica fails `pg_rewind` due to diverged or corrupt WAL segments, resolve by deleting the standby pod and its PVCs. Do not perform manual WAL surgery; allow the CNPG operator to recreate and stream a fresh `pg_basebackup` from the primary. See `.agents/skills/cnpg-gitops-recovery/SKILL.md` for complete playbooks.
+
+### 10. Ad-Hoc Python Execution (`scratch/ai_<task-slug>.py`)
+
+When an AI agent needs to run ad-hoc Python logic (e.g., YAML/JSON inspection, data parsing, or one-off calculations):
+
+- **Write One Script Per Unique Task**: Do **not** run inline `python3 -c "..."` commands, as each unique command triggers a separate custom approval prompt. Instead, write a dedicated, descriptive script at `scratch/ai_<task-slug>.py` for each unique task and execute `python3 scratch/ai_<task-slug>.py` (with optional CLI arguments).
+- **Reuse Within the Same Task**: If the same task requires edits or re-runs, update and re-run that same `scratch/ai_<task-slug>.py` file so it only requires one approval for that task.
+- **Git Hygiene**: `scratch/ai_*.py` is gitignored so ephemeral task scripts do not dirty `git status`. Never embed hardcoded secrets or credentials in them.
 
 ## Developer Workflow
 

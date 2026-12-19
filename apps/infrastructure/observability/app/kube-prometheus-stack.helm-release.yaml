@@ -397,6 +397,18 @@ spec:
                   description: 'pod/{{ $labels.pod }} in namespace {{ $labels.namespace }} on container {{ $labels.container }} has been in waiting state for longer than 1 hour. (reason: "{{ $labels.reason }}") on cluster {{ $labels.cluster }}.'
                   runbook_url: https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubecontainerwaiting
                   summary: Pod container waiting longer than 1 hour
+      k3s-servicelb-guard:
+        groups:
+          - name: k3s-servicelb.guard
+            rules:
+              - alert: K3sServiceLBUnexpectedDaemonSet
+                expr: kube_daemonset_created{job="kube-state-metrics", namespace="kube-system", daemonset=~"svclb-.*"} > 0
+                for: 5m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: Unexpected K3s ServiceLB DaemonSet detected.
+                  description: 'DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} was created by K3s ServiceLB (klipper-lb). Ensure servicelb is disabled in /etc/rancher/k3s/config.yaml on all server nodes and delete the DaemonSet.'
 
     alertmanager:
       enabled: true
@@ -464,4 +476,4 @@ spec:
                 - ReadWriteOnce
               resources:
                 requests:
-                  storage: 20Gi # Seven days of home-lab metrics usually fits well in a modest PVC.
+                  storage: 30Gi # Leave headroom above retentionSize (15GiB) for WAL, head chunks, and TSDB compaction.
