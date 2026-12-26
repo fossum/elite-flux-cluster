@@ -8,8 +8,8 @@
 
 ## 2. Deploy & Verify Live
 
-- [ ] 2.1 Commit, push, and reconcile `observability` Kustomization and `helmrelease/smartctl-exporter`. Verify `smartctl-exporter` DaemonSet pods are `Running` on all 5 Ready nodes (`elite1`–`elite5`) with zero iSCSI `/dev/sd*` scan errors in logs.
-- [ ] 2.2 Verify Prometheus scrapes `smartctl_device_*` metrics for all 5 NVMe drives (with `node` metadata label attached) and loads all expected `PrometheusRule` alerts (`SmartCTLDeviceMediaErrors`, `SmartCTLDeviceCriticalWarning`, `SmartCTLDeviceStatus`, `SmartCTLDeviceAvailableSpareLow`, `NodeHardwareTempCritical`, `NodeKernelHungTasks`). Confirm `elite4` fires `SmartCTLDeviceMediaErrors` (`critical`) and `SmartCTLDeviceAvailableSpareLow` (`warning`) while `elite1`, `elite2`, `elite3`, and `elite5` remain clean.
+- [x] 2.1 Commit, push, and reconcile `observability` Kustomization and `helmrelease/smartctl-exporter`. Verify `smartctl-exporter` DaemonSet pods are `Running` on all 5 Ready nodes (`elite1`–`elite5`) with zero iSCSI `/dev/sd*` scan errors in logs.
+- [x] 2.2 Verify Prometheus scrapes `smartctl_device_*` metrics for all 5 NVMe drives (with `node` metadata label attached) and loads all expected `PrometheusRule` alerts (`SmartCTLDeviceMediaErrors`, `SmartCTLDeviceCriticalWarning`, `SmartCTLDeviceStatus`, `SmartCTLDeviceAvailableSpareLow`, `NodeHardwareTempCritical`, `NodeKernelHungTasks`). Confirm `elite4` fires `SmartCTLDeviceMediaErrors` (`critical`) and `SmartCTLDeviceAvailableSpareLow` (`warning`) while `elite1`, `elite2`, `elite3`, and `elite5` remain clean.
 
 ## Workflow follow-up
 
