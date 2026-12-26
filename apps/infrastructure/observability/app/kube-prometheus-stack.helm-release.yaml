@@ -224,13 +224,22 @@ spec:
           - name: flux.health
             rules:
               - alert: FluxResourceNotReady
-                expr: gotk_resource_info{customresource_kind=~"Kustomization|HelmRelease|GitRepository|Bucket|HelmRepository|HelmChart|OCIRepository", ready!="True", suspended!="true", type!="oci"} == 1
+                expr: gotk_resource_info{customresource_kind=~"Kustomization|HelmRelease|GitRepository|Bucket|HelmRepository|HelmChart|OCIRepository", ready="False", suspended!="true", type!="oci"} == 1
                 for: 10m
                 labels:
                   severity: warning
                 annotations:
                   summary: Flux resource is not ready.
                   description: '{{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has reported Ready={{ $labels.ready }} for at least 10 minutes.'
+              # Assumes 30s kube-state-metrics scrape interval (~30 samples/15m); >= 20 catches ~10m+ stuck Unknown without pending on 1-2 scrape refreshes.
+              - alert: FluxResourceStuckUnknown
+                expr: count_over_time(gotk_resource_info{customresource_kind=~"Kustomization|HelmRelease|GitRepository|Bucket|HelmRepository|HelmChart|OCIRepository", ready="Unknown", suspended!="true", type!="oci"}[15m]) >= 20
+                for: 5m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: Flux resource is stuck in Unknown state.
+                  description: '{{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has remained Ready=Unknown for the majority of the last 15 minutes.'
       cert-manager:
         groups:
           - name: cert-manager.health
