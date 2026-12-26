@@ -46,7 +46,7 @@ spec:
     # Planned long-term cutover: Garage S3 on TrueNAS.
     image:
       repository: pgsty/minio
-      tag: RELEASE.2025-10-15T17-29-55Z
+      tag: RELEASE.2026-08-04T00-00-00Z
       pullPolicy: IfNotPresent
     global:
       fallbackDefaults:
