@@ -1,0 +1,38 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-hardware-alerts
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: node.hardware.health
+      rules:
+        - alert: SmartCTLDeviceAvailableSpareLow
+          expr: smartctl_device_available_spare < 80
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NVMe available spare below 80%"
+            description: "Device {{ $labels.device }} on {{ $labels.instance }} has {{ $value }}% available spare remaining (early warning ahead of vendor threshold)."
+
+        - alert: NodeHardwareTempCritical
+          expr: node_hwmon_temp_crit_alarm_celsius > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Hardware thermal critical alarm active"
+            description: "Sensor {{ $labels.chip }}/{{ $labels.sensor }} on {{ $labels.instance }} has asserted its critical temperature alarm."
+
+        - alert: NodeKernelHungTasks
+          expr: increase(node_kernel_hung_tasks_total[10m]) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kernel hung tasks detected"
+            description: "Host {{ $labels.instance }} reported {{ $value | printf \"%.0f\" }} new kernel hung task(s) in the last 10 minutes."

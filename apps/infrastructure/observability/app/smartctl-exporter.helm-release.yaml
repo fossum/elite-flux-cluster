@@ -1,0 +1,54 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: smartctl-exporter
+  namespace: observability
+spec:
+  dependsOn:
+    - name: kube-prometheus-stack
+      namespace: observability
+  interval: 10m
+  timeout: 10m
+  chart:
+    spec:
+      chart: prometheus-smartctl-exporter
+      version: 0.20.1
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+        namespace: flux-system
+      interval: 60m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # Monitor physical NVMe devices only so iSCSI virtual disks (/dev/sd*) from TrueNAS/Longhorn
+    # are not polled. If a future node adds a physical SATA SSD, switch to device_exclude rules.
+    config:
+      device_include: "^/dev/nvme[0-9]+$"
+    serviceMonitor:
+      enabled: true
+      extraLabels:
+        release: kube-prometheus-stack
+      interval: 60s
+      scrapeTimeout: 30s
+      attachMetadata:
+        node: true
+    prometheusRules:
+      enabled: true
+      extraLabels:
+        release: kube-prometheus-stack
+    tolerations:
+      - effect: NoSchedule
+        operator: Exists
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi

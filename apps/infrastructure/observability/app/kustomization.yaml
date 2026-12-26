@@ -11,3 +11,5 @@ resources:
   - blackbox-exporter.helm-release.yaml
   - cnpg-alerts.yaml
   - node-disk-alerts.yaml
+  - node-hardware-alerts.yaml
+  - smartctl-exporter.helm-release.yaml
