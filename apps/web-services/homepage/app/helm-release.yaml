@@ -21,6 +21,11 @@ spec:
       valuesKey: BASE_DOMAIN
       targetPath: BASE_DOMAIN
   values:
+    # Override tccr.io/tccr/alpine (returning 503 Service Unavailable).
+    alpineImage:
+      repository: docker.io/library/alpine
+      tag: "3.21"
+      pullPolicy: IfNotPresent
     persistence:
       config:
         enabled: true
