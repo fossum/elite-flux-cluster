@@ -12,7 +12,7 @@
 
 ## 3. End-to-End Verification
 
-- [ ] 3.1 Confirm Flux reconciles `observability` and `flaresolverr` with zero new errors, check Prometheus `ALERTS` history after reconciliation to verify transient `ready="Unknown"` `FluxResourceNotReady` pending blips stop occurring, and record `flaresolverr`'s scheduled node and `CPUThrottlingHigh` status over a subsequent 6-hour burst window (and confirm `weekly-nfs-backup-29963520` remains the only pre-existing firing alert until the follow-up failure-remediation change).
+- [x] 3.1 Confirm Flux reconciles `observability` and `flaresolverr` with zero new errors, check Prometheus `ALERTS` history after reconciliation to verify transient `ready="Unknown"` `FluxResourceNotReady` pending blips stop occurring, and record `flaresolverr`'s scheduled node and `CPUThrottlingHigh` status over a subsequent 6-hour burst window (and confirm `weekly-nfs-backup-29963520` remains the only pre-existing firing alert until the follow-up failure-remediation change).
 
 ## Workflow follow-up
 
