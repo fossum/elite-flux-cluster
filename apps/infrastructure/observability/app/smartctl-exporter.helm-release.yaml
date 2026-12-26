@@ -29,7 +29,8 @@ spec:
     # Monitor physical NVMe devices only so iSCSI virtual disks (/dev/sd*) from TrueNAS/Longhorn
     # are not polled. If a future node adds a physical SATA SSD, switch to device_exclude rules.
     config:
-      device_include: "^/dev/nvme[0-9]+$"
+      # smartctl-exporter matches bare device names (e.g. "nvme0", not "/dev/nvme0").
+      device_include: "^nvme[0-9]+$"
     serviceMonitor:
       enabled: true
       extraLabels:
