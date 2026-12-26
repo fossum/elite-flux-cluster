@@ -21,11 +21,14 @@ spec:
       valuesKey: BASE_DOMAIN
       targetPath: BASE_DOMAIN
   values:
+    persistence:
+      config:
+        enabled: true
+        type: emptyDir
+        mountPath: /app/config
     workload:
       main:
         podSpec:
-          nodeSelector:
-            kubernetes.io/hostname: elite4
           containers:
             main:
               env:
