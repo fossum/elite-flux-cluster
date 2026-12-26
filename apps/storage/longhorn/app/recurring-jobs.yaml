@@ -1,0 +1,43 @@
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: trim
+  namespace: longhorn-system
+spec:
+  cron: "0 0 * * *"
+  task: filesystem-trim
+  groups:
+    - default
+  retain: 0
+  concurrency: 1
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: weekly-nfs-backup
+  namespace: longhorn-system
+spec:
+  cron: "0 16 * * 0"
+  task: backup
+  groups:
+    - backup
+  retain: 6
+  concurrency: 1
+  parameters:
+    full-backup-interval: "7"
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: monthly-nfs-backup
+  namespace: longhorn-system
+spec:
+  cron: "0 17 1 * *"
+  task: backup
+  groups:
+    - backup
+  retain: 6
+  concurrency: 1
+  parameters:
+    full-backup-interval: "7"

@@ -15,6 +15,9 @@ rules:
   - apiGroups: ["policy"]
     resources: ["poddisruptionbudgets"]
     verbs: ["get", "list", "delete"]
+  - apiGroups: ["longhorn.io"]
+    resources: ["instancemanagers"]
+    verbs: ["get", "list", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -78,6 +81,15 @@ spec:
                       ;;
                   esac
                   kubectl delete pdb -n longhorn-system -l "longhorn.io/node=${NODE}" --ignore-not-found >/dev/null 2>&1 || true
+                  for im in $(kubectl get instancemanagers.longhorn.io -n longhorn-system -l "longhorn.io/node=${NODE}" -o jsonpath='{range .items[?(@.status.currentState=="error")]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true); do
+                    engines=$(kubectl get instancemanagers.longhorn.io -n longhorn-system "${im}" -o jsonpath='{.status.instanceEngines}' 2>/dev/null || echo "nonempty")
+                    replicas=$(kubectl get instancemanagers.longhorn.io -n longhorn-system "${im}" -o jsonpath='{.status.instanceReplicas}' 2>/dev/null || echo "nonempty")
+                    if { [ -z "${engines}" ] || [ "${engines}" = "{}" ] || [ "${engines}" = "map[]" ]; } && \
+                       { [ -z "${replicas}" ] || [ "${replicas}" = "{}" ] || [ "${replicas}" = "map[]" ]; }; then
+                      echo "Deleting empty errored InstanceManager ${im} for offline ${NODE}..."
+                      kubectl delete instancemanagers.longhorn.io -n longhorn-system "${im}" --ignore-not-found || true
+                    fi
+                  done
                 fi
                 sleep 20
               done

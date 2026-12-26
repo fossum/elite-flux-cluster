@@ -9,6 +9,7 @@ resources:
   - grafana.yaml
   - home-ops.yaml
   - jetstack.yaml
+  - longhorn.yaml
   - nextcloud.yaml
   - node-discovery.yaml
   - prometheus.yaml
