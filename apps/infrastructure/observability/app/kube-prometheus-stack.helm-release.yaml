@@ -480,9 +480,9 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             spec:
-              storageClassName: longhorn
+              storageClassName: truenas-iscsi-api-csi
               accessModes:
                 - ReadWriteOnce
               resources:
                 requests:
-                  storage: 30Gi # Leave headroom above retentionSize (15GiB) for WAL, head chunks, and TSDB compaction.
+                  storage: 30Gi # Leave headroom above retentionSize (15GiB) on TrueNAS iSCSI block storage.

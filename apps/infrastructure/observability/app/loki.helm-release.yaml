@@ -53,10 +53,10 @@ spec:
           memory: 768Mi
       persistence:
         enabled: true
-        storageClass: longhorn
+        storageClass: truenas-iscsi-api-csi
         accessModes:
           - ReadWriteOnce
-        size: 25Gi # Local filesystem storage keeps Loki simple and avoids an external object store.
+        size: 25Gi # Block storage on TrueNAS ZFS RAIDZ avoids 3-way local SSD replication.
 
     backend:
       replicas: 0
