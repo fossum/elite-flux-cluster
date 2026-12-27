@@ -11,7 +11,7 @@
 - [x] 2.1 Author side-by-side `Cluster` manifest (`gitlab-cnpg-main-17-tiered`) with `instances: 2` (HA across nodes), `storage: 50Gi` on `truenas-nfs-api-csi`, `walStorage: 30Gi` on `longhorn`, `resizeInUseVolumes: true` on both tiers, Barman S3 archiving, and `ScheduledBackup`. Validate with `kubectl apply --dry-run=server`.
 - [x] 2.2 Quiesce GitLab write paths (`webservice`, `sidekiq`, `kas` scaled to `0`), verify zero active DB connections on `gitlabhq_production`, apply `gitlab-cnpg-main-17-tiered` so CNPG imports logically from `gitlab-cnpg-main-17`, and verify matching table counts and spot row counts.
 - [x] 2.3 Cut GitLab over to `gitlab-cnpg-main-17-tiered-rw` / secret, explicitly scale GitLab write deployments back up, verify GitLab health + `ContinuousArchiving=True`, and patch newly provisioned PVs to `persistentVolumeReclaimPolicy: Retain`.
-- [ ] 2.4 After burn-in and user confirmation, retire the superseded `40Gi` Longhorn `gitlab-cnpg-main-17-1` volume (`~118 GiB` reclaimed cluster-wide) and verify final disk utilization across `elite1`–`elite5`.
+- [x] 2.4 After burn-in and user confirmation, retire the superseded `40Gi` Longhorn `gitlab-cnpg-main-17-1` volume (`~118 GiB` reclaimed cluster-wide) and verify final disk utilization across `elite1`–`elite5`.
 
 ## Workflow follow-up
 
