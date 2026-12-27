@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - cnpg-cluster-17.yaml
+  - cnpg-cluster-17-tiered.yaml
   - cnpg-s3-backup.secret.yaml
   - gitlab-rails.secret.yaml
   - gitlab.config.yaml

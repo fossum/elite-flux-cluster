@@ -1,0 +1,87 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: gitlab-cnpg-main-17-tiered
+  namespace: gitlab
+spec:
+  instances: 2
+
+  imageName: "ghcr.io/cloudnative-pg/postgresql:17.11"
+
+  # Bootstraps this HA tiered PG17 cluster by logically importing
+  # gitlabhq_production (via pg_dump/pg_restore) from the single-instance
+  # Longhorn cluster below. Only apply this manifest after GitLab write paths
+  # (webservice, sidekiq, kas) are scaled to 0 and zero active DB connections
+  # are confirmed.
+  bootstrap:
+    initdb:
+      database: gitlabhq_production
+      owner: gitlab
+      import:
+        type: microservice
+        databases:
+          - gitlabhq_production
+        source:
+          externalCluster: gitlab-cnpg-main-17
+
+  externalClusters:
+    - name: gitlab-cnpg-main-17
+      connectionParameters:
+        host: gitlab-cnpg-main-17-rw.gitlab.svc.cluster.local
+        port: "5432"
+        dbname: gitlabhq_production
+        user: gitlab
+        sslmode: prefer
+      password:
+        name: gitlab-cnpg-main-17-app
+        key: password
+
+  # Bulk table, index, and heap storage (PGDATA) on TrueNAS NFS
+  storage:
+    size: "50Gi"
+    storageClass: "truenas-nfs-api-csi"
+    resizeInUseVolumes: true
+
+  # High-speed WAL buffer on Longhorn local SSDs
+  walStorage:
+    size: "30Gi"
+    storageClass: "longhorn"
+    resizeInUseVolumes: true
+
+  postgresql:
+    parameters:
+      archive_timeout: "15min"
+      wal_keep_size: "2048MB"
+      max_wal_size: "10GB"
+      min_wal_size: "2GB"
+      checkpoint_completion_target: "0.9"
+      checkpoint_timeout: "15min"
+
+  monitoring:
+    enablePodMonitor: true
+
+  backup:
+    retentionPolicy: "14d"
+    target: primary
+    barmanObjectStore:
+      destinationPath: "s3://gitlab-postgres-backup/"
+      endpointURL: "http://minio-api.storage.svc.cluster.local:10106"
+      s3Credentials:
+        accessKeyId:
+          name: gitlab-cnpg-s3-backup-creds
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: gitlab-cnpg-s3-backup-creds
+          key: ACCESS_SECRET_KEY
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: gitlab-cnpg-main-17-tiered-daily
+  namespace: gitlab
+spec:
+  cluster:
+    name: gitlab-cnpg-main-17-tiered
+  schedule: "0 0 2 * * *"
+  backupOwnerReference: self
+  method: barmanObjectStore
