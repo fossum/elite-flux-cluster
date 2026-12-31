@@ -29,6 +29,11 @@ spec:
       valuesKey: REDIS_PASSWORD
       targetPath: password
   values:
+    # Override public.ecr.aws/bitnami/redis:8.0.0 (returning 401 Unauthorized after Bitnami registry changes).
+    image:
+      repository: docker.io/bitnamilegacy/redis
+      tag: "8.0.0"
+      pullPolicy: IfNotPresent
     persistence:
       tmp:
         enabled: true
