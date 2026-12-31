@@ -42,7 +42,7 @@ spec:
     target: primary
     barmanObjectStore:
       destinationPath: "s3://nextcloud-postgres-backup/"
-      endpointURL: "http://minio-api.storage.svc.cluster.local:10106"
+      endpointURL: "http://192.168.1.10:3900"
       s3Credentials:
         accessKeyId:
           name: nextcloud-cnpg-s3-backup-creds

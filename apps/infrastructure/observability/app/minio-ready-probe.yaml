@@ -14,4 +14,4 @@ spec:
   targets:
     staticConfig:
       static:
-        - http://minio-api.storage.svc.cluster.local:10106/minio/health/ready
+        - http://192.168.1.10:3903/health
