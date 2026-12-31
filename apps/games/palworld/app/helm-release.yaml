@@ -53,6 +53,21 @@ spec:
         storageClass: "truenas-nfs-api-csi"
         retain: true
         volumeName: pvc-8ad969e0-8558-429e-bddf-76406e048439
+      tmp:
+        enabled: true
+        type: emptyDir
+        mountPath: /tmp
+        medium: ""
+      varlogs:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/logs
+        medium: ""
+      varrun:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/run
+        medium: ""
 
     palworld:
       update_public_ip: true

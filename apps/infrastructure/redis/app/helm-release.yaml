@@ -28,3 +28,20 @@ spec:
       name: infrastructure-config
       valuesKey: REDIS_PASSWORD
       targetPath: password
+  values:
+    persistence:
+      tmp:
+        enabled: true
+        type: emptyDir
+        mountPath: /tmp
+        medium: ""
+      varlogs:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/logs
+        medium: ""
+      varrun:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/run
+        medium: ""
