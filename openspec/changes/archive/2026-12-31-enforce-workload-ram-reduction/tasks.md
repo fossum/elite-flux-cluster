@@ -9,7 +9,7 @@
 ## 2. Verify Reference Implementation and Pre-Deployment Check
 
 - [x] 2.1 Validate `apps/media/plex/app/helm-release.yaml` as the reference implementation (`persistence.tmp`, `persistence.varlogs`, `persistence.varrun` set to `medium: ""`; `persistence.transcode` on PVC; `persistence.config` at `10Gi`) using `helm template` and `kubectl kustomize apps`, verifying `tmp`/`varlogs`/`varrun` render as `emptyDir: {}` and only `devshm` retains `medium: Memory`.
-- [ ] 2.2 After committing and pushing the documentation and reference manifest updates, run `flux reconcile source git cluster -n flux-system && flux reconcile helmrelease plex -n media` and confirm via the documented read-only `kubectl` audit command that `media/plex` reports only `devshm` under `emptyDir.medium: Memory` and that `plex-config` has expanded to `10Gi`.
+- [x] 2.2 After committing and pushing the documentation and reference manifest updates, run `flux reconcile source git cluster -n flux-system && flux reconcile helmrelease plex -n media` and confirm via the documented read-only `kubectl` audit command that `media/plex` reports only `devshm` under `emptyDir.medium: Memory` and that `plex-config` has expanded to `10Gi`.
 
 ## 3. Baseline Audit Visibility
 

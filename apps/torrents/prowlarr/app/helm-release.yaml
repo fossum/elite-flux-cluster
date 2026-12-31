@@ -94,3 +94,18 @@ spec:
         path: /mnt/local-raid/no-backup/dvr
         mountPath: /media
         server: truenas.{{ .Values.baseDomain }}
+      tmp:
+        enabled: true
+        type: emptyDir
+        mountPath: /tmp
+        medium: ""
+      varlogs:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/logs
+        medium: ""
+      varrun:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/run
+        medium: ""

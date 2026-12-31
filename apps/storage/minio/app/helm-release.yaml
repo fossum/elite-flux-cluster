@@ -61,6 +61,21 @@ spec:
           - ReadWriteOnce
         retain: true
         volumeName: pvc-52e3b83a-1095-473d-b1d5-616730c0f2cb
+      tmp:
+        enabled: true
+        type: emptyDir
+        mountPath: /tmp
+        medium: ""
+      varlogs:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/logs
+        medium: ""
+      varrun:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/run
+        medium: ""
 
     service:
       api:

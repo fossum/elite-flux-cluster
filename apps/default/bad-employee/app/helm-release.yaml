@@ -38,3 +38,20 @@ spec:
               env:
                 BASE_DOMAIN: "bad-employee.fossum.io"
                 # GEMINI_API_KEY and DISCORD_APP_TOKEN injected via valuesFrom above
+
+    persistence:
+      tmp:
+        enabled: true
+        type: emptyDir
+        mountPath: /tmp
+        medium: ""
+      varlogs:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/logs
+        medium: ""
+      varrun:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/run
+        medium: ""

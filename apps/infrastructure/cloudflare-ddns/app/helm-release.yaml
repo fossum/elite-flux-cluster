@@ -35,7 +35,23 @@ spec:
       main:
         strategy: Recreate
     persistence:
+      # Allowed exception: holds ephemeral runtime config generated from API token secret.
       config:
         type: emptyDir
         medium: Memory
         size: 2Gi
+      tmp:
+        enabled: true
+        type: emptyDir
+        mountPath: /tmp
+        medium: ""
+      varlogs:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/logs
+        medium: ""
+      varrun:
+        enabled: true
+        type: emptyDir
+        mountPath: /var/run
+        medium: ""
