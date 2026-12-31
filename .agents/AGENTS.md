@@ -119,6 +119,18 @@ When an AI agent needs to run ad-hoc Python logic (e.g., YAML/JSON inspection, d
 - **Reuse Within the Same Task**: If the same task requires edits or re-runs, update and re-run that same `scratch/ai_<task-slug>.py` file so it only requires one approval for that task.
 - **Git Hygiene**: `scratch/ai_*.py` is gitignored so ephemeral task scripts do not dirty `git status`. Never embed hardcoded secrets or credentials in them.
 
+### 11. Workload RAM Hygiene (Avoiding Unnecessary `tmpfs` / `Memory` `emptyDir`)
+
+Cluster nodes have modest memory (`elite3` ~16 GiB, `elite1`/`elite2`/`elite4`/`elite5` ~32 GiB allocatable). Prefer disk-backed or PVC-backed storage over RAM-backed `tmpfs` (`emptyDir.medium: Memory`) for all new and modified workloads:
+
+- **Default to Disk or PVC**: Mount temporary, scratch, cache, transcode, log, and runtime directories as disk-backed `emptyDir: {}` (`medium: ""`) or PVCs (e.g. `truenas-nfs-api-csi` for large media transcode scratch). Because `emptyDir` contents survive container restarts inside the same pod, crashed jobs writing to `tmpfs` leak RAM indefinitely and trigger `OOMKilled`.
+- **Override TrueCharts Defaults**: TrueCharts `common`-library charts mount `tmp`, `varlogs`, and `varrun` as `medium: Memory` by default. Every new or modified TrueCharts `HelmRelease` must explicitly override those three mounts to `type: emptyDir` with `medium: ""` and static `mountPath`s (omit `sizeLimit`, which TrueCharts ignores on disk-backed `emptyDir`). See `.agents/skills/truecharts-helm/SKILL.md` for the exact snippet and `apps/media/plex/app/helm-release.yaml` as the reference implementation.
+- **Allowed Exceptions**: Only use `emptyDir.medium: Memory` for:
+  1. POSIX shared memory (`/dev/shm` / `devshm`),
+  2. ephemeral credentials, tokens, or projected TLS/PKI certificates that should not be written to node disk (e.g., runner `config.toml`, SSL cert bundles), or
+  3. explicitly justified cases where disk backing causes a functional failure and memory usage is bounded and documented in a comment or design doc.
+- **Pre-Deployment Check**: Before committing a new or modified `HelmRelease` or local chart, run `helm template` with effective values and verify no unintended `emptyDir.medium: Memory` volumes are rendered.
+
 ## Developer Workflow
 
 1.  **Modify YAML**: Make changes to `HelmRelease` files, `ConfigMap`s, or other Kubernetes manifests.

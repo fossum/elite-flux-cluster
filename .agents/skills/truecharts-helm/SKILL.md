@@ -41,3 +41,32 @@ TrueCharts enforces that at least one enabled service must be marked as primary 
 - **Sharing Keys**: MetalLB only allows multiple services to share a single IP if they declare matching `metallb.io/allow-shared-ip` annotations and non-conflicting ports/protocols.
 - **Custom Charts**: When authoring or configuring custom Helm charts with `type: LoadBalancer` (e.g. `ib-gateway`), always template `loadBalancerIP: {{ .Values.service.loadBalancerIP }}`. Without an explicit IP, MetalLB will auto-assign the lowest available IP from the pool (e.g. `192.168.1.151`), potentially conflicting with statically-addressed services like Valheim.
 
+## 6. Disable Default `medium: Memory` on `tmp`, `varlogs`, and `varrun`
+TrueCharts `common` library defaults mount `/tmp`, `/var/logs`, `/var/run`, and `/dev/shm` as RAM-backed `emptyDir` (`medium: Memory`). Because `emptyDir` persists across container restarts within the same pod, crashed jobs can leak gigabytes of RAM into `tmpfs` and trigger `OOMKilled`.
+
+For every new or modified TrueCharts `HelmRelease`, explicitly override `tmp`, `varlogs`, and `varrun` to local disk-backed `emptyDir` (with static `mountPath`s and **no** `sizeLimit`, which TrueCharts ignores on disk-backed `emptyDir`):
+```yaml
+persistence:
+  tmp:
+    enabled: true
+    type: emptyDir
+    mountPath: /tmp
+    medium: ""
+  varlogs:
+    enabled: true
+    type: emptyDir
+    mountPath: /var/logs
+    medium: ""
+  varrun:
+    enabled: true
+    type: emptyDir
+    mountPath: /var/run
+    medium: ""
+```
+- **Keep `/dev/shm` (`devshm`) on `medium: Memory`**: POSIX shared memory belongs in RAM.
+- **Large scratch/transcode paths**: Use a PVC (e.g., `truenas-nfs-api-csi` as in `apps/media/plex/app/helm-release.yaml` for `/transcode`), not `medium: Memory`.
+- **Pre-deployment check**: Verify the rendered volumes contain no unintended `medium: Memory` entries:
+  ```bash
+  helm template <release> oci://oci.trueforge.org/truecharts/<chart> --version <ver> -n <ns> -f <values.yaml> | grep -n -B2 -A2 'medium: Memory'
+  ```
+
