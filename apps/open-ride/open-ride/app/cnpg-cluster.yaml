@@ -1,0 +1,56 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: open-ride-cnpg
+  namespace: open-ride
+spec:
+  instances: 1
+  enablePDB: false
+  imageName: "ghcr.io/cloudnative-pg/postgresql:17.11"
+  bootstrap:
+    initdb:
+      database: open_ride
+      owner: open_ride
+  postgresql:
+    parameters:
+      archive_timeout: "15min"
+      wal_keep_size: "2048MB"
+      max_wal_size: "10GB"
+      min_wal_size: "2GB"
+      checkpoint_completion_target: "0.9"
+      checkpoint_timeout: "15min"
+  storage:
+    size: "10Gi"
+    storageClass: "truenas-nfs-api-csi"
+    resizeInUseVolumes: true
+  walStorage:
+    size: "30Gi"
+    storageClass: "longhorn"
+    resizeInUseVolumes: true
+  monitoring:
+    enablePodMonitor: true
+  backup:
+    retentionPolicy: "14d"
+    target: primary
+    barmanObjectStore:
+      destinationPath: "s3://open-ride-postgres-backup/"
+      endpointURL: "http://192.168.1.10:3900"
+      s3Credentials:
+        accessKeyId:
+          name: open-ride-cnpg-s3-backup-creds
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: open-ride-cnpg-s3-backup-creds
+          key: ACCESS_SECRET_KEY
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: open-ride-cnpg-daily
+  namespace: open-ride
+spec:
+  schedule: "0 30 3 * * *"
+  backupOwnerReference: self
+  method: barmanObjectStore
+  cluster:
+    name: open-ride-cnpg
