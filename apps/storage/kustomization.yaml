@@ -8,5 +8,6 @@ resources:
   - longhorn/ks.yaml
   - minio/ks.yaml
   - minio.secret.yaml
+  - smb-csi/ks.yaml
   - truenas-iscsi/ks.yaml
   - truenas-nfs/ks.yaml

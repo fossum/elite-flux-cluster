@@ -9,6 +9,7 @@ resources:
   - prowlarr/ks.yaml
   # - readarr/ks.yaml
   - radarr/ks.yaml
+  - romarr/ks.yaml
   - sonarr/ks.yaml
   - torrents.secret.yaml
   - transmission/ks.yaml
