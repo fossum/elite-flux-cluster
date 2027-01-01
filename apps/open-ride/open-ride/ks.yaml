@@ -1,0 +1,13 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: open-ride
+  namespace: flux-system
+spec:
+  interval: 10m
+  # Inherits decryption (sops-age) and postBuild (cluster-config) from apps/flux-entry.yaml.
+  path: apps/open-ride/open-ride/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: cluster

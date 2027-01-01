@@ -1,0 +1,11 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: open-ride-chart
+  namespace: open-ride
+spec:
+  type: oci
+  interval: 15m
+  url: oci://ghcr.io/fossum/charts
+  secretRef:
+    name: ghcr-credentials

@@ -17,6 +17,7 @@ resources:
   - media
   - mirrors
   - nextcloud
+  - open-ride
   - storage
   - system
   - torrents
